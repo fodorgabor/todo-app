@@ -44,7 +44,7 @@
         ```
         * text=auto eol=lf
 
-        *.png binary
+        *.png binarygit
         *.jpg binary
         *.jpeg binary
         *.gif binary
@@ -55,7 +55,7 @@
     - git init; git status; git add .; git commit -m "message"
 
 3. lokális repo feltöltése githubra
-    - git branc -M main
+    - git branch -M main
     - git remote add origin (github link)
     - ellenörző parancsok: git config user.name; git config user.email;
     - böngészős autentukáció elfogadása
