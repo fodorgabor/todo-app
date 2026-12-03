@@ -39,3 +39,9 @@ Migrációs file tartalma:
 
 Modell létrehozása:
 `php artisan make:model Todo -m`
+
+Migration létrehozása:
+`php artisan make:migration create_admin_todos_view`
+
+Migrációk ellenörzése:
+`php artisan migrate:status`
