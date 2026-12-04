@@ -6,3 +6,108 @@ Fogalmak:
     - policy: modellhez tartozó jogosultsági szabályokat határoz meg.
     - controller: feldogozza a kérést és választ ad.
     - route: url és http methódust a controller művelethez rendeli. 
+
+A modell felépítése:
+    - use-ok.
+    - fillable: azok a mezők amiket adat felvétel során mi akarunk módosítani.
+    - hidden: a rest API általan nem akarunk vissza adni (pl: jelszavak).
+    - cast-olások: adott mezőkhöz forduláskor mindig végre hajtandó tipus módosítások.
+    - kapcsolatok: egy a többhöz HasMany és belongTo.
+
+<user user & todo modell helye>
+```
+<?php
+
+namespace App\Models;
+
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'role',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+
+    public function todos(): HasMany
+    {
+        return $this->hasMany(Todo::class);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role == 'admin';
+    }
+}
+
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Todo extends Model
+{
+    protected $fillable = [
+        'title',
+        'description',
+        'completed',
+        'user_id',
+    ];
+
+    protected $casts = [
+        'completed' => 'boolean',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}
+```
+
+Seederek/seederek:
+    - Én állítom elő a mező értékeket, nem pedig magától.
+    - Factory: nem én állítom elő, hanem valami gyár és ez megy bele majd az adatbázisba.
+    - seederelés: 2 opcíó amikor en töltöm fel, és amikor meghívtom a factoryt.
+    `php artisan make:seeder UserSeeder`
+    `php artisan make:seeder TodoSeeder`
