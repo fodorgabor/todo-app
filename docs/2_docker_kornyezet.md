@@ -122,8 +122,8 @@ volumes:
 ```
 
 6.containerek futtatása
-    - container-tool ra kattintva az adott container helyi menüjére kattintva Attach Shell gombra kattintva uj terminál nyilik ahol az adott konténerben lehet parancsot kiadni
+- container-tool ra kattintva az adott container helyi menüjére kattintva Attach Shell gombra kattintva uj terminál nyilik ahol az adott konténerben lehet parancsot kiadni
 7.verziókezelés
-    -git app .
-    -git commit -m "uzenet"
-    -git push 
+-git app .
+-git commit -m "uzenet"
+-git push 

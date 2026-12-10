@@ -1,18 +1,18 @@
 Fogalmak:
-    - modell: adatbázis rekordjait ls kapcsolatait  képviseli a php kódban.
-    - seeder: példa adatokat hoz létre.
-    - auth és sanctum: regisztráció, bejelentkezés és token hitelesítés.
-    - middleware: http kérést ellenőrzi, mieéött az eljöt a controllerhez.
-    - policy: modellhez tartozó jogosultsági szabályokat határoz meg.
-    - controller: feldogozza a kérést és választ ad.
-    - route: url és http methódust a controller művelethez rendeli. 
+- modell: adatbázis rekordjait ls kapcsolatait  képviseli a php kódban.
+- seeder: példa adatokat hoz létre.
+- auth és sanctum: regisztráció, bejelentkezés és token hitelesítés.
+- middleware: http kérést ellenőrzi, mieéött az eljöt a controllerhez.
+- policy: modellhez tartozó jogosultsági szabályokat határoz meg.
+- controller: feldogozza a kérést és választ ad.
+- route: url és http methódust a controller művelethez rendeli. 
 
 A modell felépítése:
-    - use-ok.
-    - fillable: azok a mezők amiket adat felvétel során mi akarunk módosítani.
-    - hidden: a rest API általan nem akarunk vissza adni (pl: jelszavak).
-    - cast-olások: adott mezőkhöz forduláskor mindig végre hajtandó tipus módosítások.
-    - kapcsolatok: egy a többhöz HasMany és belongTo.
+- use-ok.
+- fillable: azok a mezők amiket adat felvétel során mi akarunk módosítani.
+- hidden: a rest API általan nem akarunk vissza adni (pl: jelszavak).
+- cast-olások: adott mezőkhöz forduláskor mindig végre hajtandó tipus módosítások.
+- kapcsolatok: egy a többhöz HasMany és belongTo.
 
 <user user & todo modell helye>
 ```
@@ -106,15 +106,15 @@ class Todo extends Model
 ```
 
 Seederek/seederek:
-    - Én állítom elő a mező értékeket, nem pedig magától.
-    - Factory: nem én állítom elő, hanem valami gyár és ez megy bele majd az adatbázisba.
-    - seederelés: 2 opcíó amikor en töltöm fel, és amikor meghívtom a factoryt.
-    `php artisan make:seeder UserSeeder`
-    `php artisan make:seeder TodoSeeder`
+- Én állítom elő a mező értékeket, nem pedig magától.
+- Factory: nem én állítom elő, hanem valami gyár és ez megy bele majd az adatbázisba.
+- seederelés: 2 opcíó amikor en töltöm fel, és amikor meghívtom a factoryt.
+`php artisan make:seeder UserSeeder`
+`php artisan make:seeder TodoSeeder`
 
 UserSeeder elkészítése:
-    `User::create([]);`
-    - Az asszociatív tömben a feltöntednő mezőket mint kulcsokat és az értékeiket adjuk meg '=>'-al elvalasztva
+`User::create([]);`
+- Az asszociatív tömben a feltöntednő mezőket mint kulcsokat és az értékeiket adjuk meg '=>'-al elvalasztva
 ```
     User::create([
         'name' => 'Admin Attila',
@@ -131,7 +131,26 @@ UserSeeder elkészítése:
 ```
 
 TodoSeeder létrehozása:
+```
+    DB::transaction(function () {
+        
+        $admin = User::where('email','admin@example.com')->firstOrFail();
+        $user = User::where('email','user@example.com')->firstOrFail();
 
+        Todo::firstOrCreate([
+            'user_id' => $admin->id,
+            'title' => 'Admin Task 1',
+        ]);
+
+        Todo::firstOrCreate([
+            'user_id' => $user->id,
+            'title' => 'User Task 1',
+        ]);
+    });
+```
+- DB::transaction ezt jelenti hogy vagy az egész lefut vagy semmi,de nélküle is lefut az egész.
+- fortOrFail megkeresi az első illeszkedő rekordot vagy hibát ad.
+- firtOrCreate először megkeri a kapcsolt rekordot és  csak utánna hozza létre az elemet.
 
 DatabaseSeeder beállítása:
 ```
@@ -145,9 +164,10 @@ Seeder megívása:
 `php artisan db:seed`
 
 Seedelés ellenőrzése:
-    - localhost:8081 és az adminerben
-    - migráció és seedelés újrafuttatása:
-    `php artisan migrate:fresh --seed`
+- localhost:8081 és az adminerben
+    
+!!!Migráció és seedelés újrafuttatása!!!:
+`php artisan migrate:fresh --seed`
 
 Migráció ellenőrzés:
-    `php artisan migrate:status`
+`php artisan migrate:status`

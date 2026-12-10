@@ -29,6 +29,6 @@ class TodoSeeder extends Seeder
                 'user_id' => $user->id,
                 'title' => 'User Task 1',
             ]);
-         });
+        });
     }
 }

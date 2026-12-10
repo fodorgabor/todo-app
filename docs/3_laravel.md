@@ -5,18 +5,18 @@ Laravel verzióellenörzés:
     `php artisan --version`
 
 Adatbázis-kapcsolat szerkesztése:
-    - backend/.env fájl szerkesztése
+- backend/.env fájl szerkesztése
 
-    `APP_URL=http://localhost:8001`
+`APP_URL=http://localhost:8001`
 
-    ```
-    DB_CONNECTION=mysql
-    DB_HOST=db
-    DB_PORT=3306
-    DB_DATABASE=todo_db
-    DB_USERNAME=todo
-    DB_PASSWORD=todo_secret
-    ```
+```
+DB_CONNECTION=mysql
+DB_HOST=db
+DB_PORT=3306
+DB_DATABASE=todo_db
+DB_USERNAME=todo
+DB_PASSWORD=todo_secret
+```
 
 API-támogatás telepítése:
     `php artisan install:api`
