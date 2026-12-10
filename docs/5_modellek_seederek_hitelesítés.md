@@ -111,3 +111,43 @@ Seederek/seederek:
     - seederelés: 2 opcíó amikor en töltöm fel, és amikor meghívtom a factoryt.
     `php artisan make:seeder UserSeeder`
     `php artisan make:seeder TodoSeeder`
+
+UserSeeder elkészítése:
+    `User::create([]);`
+    - Az asszociatív tömben a feltöntednő mezőket mint kulcsokat és az értékeiket adjuk meg '=>'-al elvalasztva
+```
+    User::create([
+        'name' => 'Admin Attila',
+        'email' => 'admin@example.com',
+        'password' => 'Adminpw',
+        'role' => 'admin',
+    ]);
+
+    User::create([
+        'name' => 'User Ubul',
+        'email' => 'user@example.com',
+        'password' => 'Userpw',
+    ]);
+```
+
+TodoSeeder létrehozása:
+
+
+DatabaseSeeder beállítása:
+```
+    $this->call([
+        UserSeeder::class,
+        TodoSeeder::class
+    ]);
+```
+
+Seeder megívása:
+`php artisan db:seed`
+
+Seedelés ellenőrzése:
+    - localhost:8081 és az adminerben
+    - migráció és seedelés újrafuttatása:
+    `php artisan migrate:fresh --seed`
+
+Migráció ellenőrzés:
+    `php artisan migrate:status`
