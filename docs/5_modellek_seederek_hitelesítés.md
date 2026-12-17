@@ -1,3 +1,5 @@
+# Modellek, seederek és hitelesítés
+
 Fogalmak:
 - modell: adatbázis rekordjait ls kapcsolatait  képviseli a php kódban.
 - seeder: példa adatokat hoz létre.
@@ -7,6 +9,7 @@ Fogalmak:
 - controller: feldogozza a kérést és választ ad.
 - route: url és http methódust a controller művelethez rendeli. 
 
+## 1. Modellek
 A modell felépítése:
 - use-ok.
 - fillable: azok a mezők amiket adat felvétel során mi akarunk módosítani.
@@ -105,7 +108,7 @@ class Todo extends Model
 }
 ```
 
-Seederek/seederek:
+## 2. Seederek/seederek:
 - Én állítom elő a mező értékeket, nem pedig magától.
 - Factory: nem én állítom elő, hanem valami gyár és ez megy bele majd az adatbázisba.
 - seederelés: 2 opcíó amikor en töltöm fel, és amikor meghívtom a factoryt.
@@ -171,3 +174,146 @@ Seedelés ellenőrzése:
 
 Migráció ellenőrzés:
 `php artisan migrate:status`
+
+## 3. Middleware és policy
+Middleware: Útvonal védi az auth:sanctum-mal hitelesít. hogy az adott felhazsnáló elérheti-e an végpontot.
+
+Policy: Az adott modellen végzett műveletek ellenőrzi, hogy például törölhet-e feladatot.
+
+Példák:
+- token nélkül valaki feladatot törölne: middleware
+- normál user más feladatát törölné: policy
+- az admin más feladatát törölné: policy
+- normál user az admin listát kéri: middleware
+
+Middleware létrehozása:
+`php artisan make:middleware EnsureAdmin`
+
+Middleware tartalma:
+```
+if (!$request->user() || !$request->user()->is_admin()) {
+    return response()->json(['message' => 'Ehhez a művelethez admin jogosultság szükséges.'], 403);
+}
+return $next($request);
+```
+
+Policy létrehozása:
+`php artisan make:policy TodoPolicy --model=Todo`
+
+Policy tartalma:
+```
+class TodoPolicy
+{
+    public function before(User $user, string $ability): ?bool
+    {
+        if ($user->isAdmin()) {
+            return true;
+        }
+        return null;
+    }
+    /**
+     * Determine whether the user can view any models.
+     */
+    public function viewAny(User $user): bool
+    {
+        return false;
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     */
+    public function view(User $user, Todo $todo): bool
+    {
+        return $user->id === $todo->user_id;
+    }
+
+    /**
+     * Determine whether the user can create models.
+     */
+    public function create(User $user): bool
+    {
+        return false;
+    }
+
+    /**
+     * Determine whether the user can update the model.
+     */
+    public function update(User $user, Todo $todo): bool
+    {
+        return $user->id === $todo->user_id;
+    }
+
+    /**
+     * Determine whether the user can delete the model.
+     */
+    public function delete(User $user, Todo $todo): bool
+    {
+        return $user->id === $todo->user_id;
+    }
+}
+```
+
+Middleware allias és JSON hibák a backend/bootstrap/app.php -ban:
+```
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias([
+            'admin' => App\Http\Middleware\EnsureAdmin::class,
+        ]);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(
+            fn ($request, $expectation) => 
+                $request->is('api/*') || 
+                $request->exceptsJson());
+    })->create();
+
+```
+
+## 4.Controller létrehozása:
+`php artisan make:controller Api/UserController --api`
+`php artisan make:controller Api/TodoController --api`
+`php artisan make:controller Api/AuthController`
+
+Auth Controller elkészítése:
+```
+public function register(Request $request){
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => bcrypt($data['password'])
+        ]);
+
+        return response()->json([
+            'user' => $user,
+            'token' => $user->createToken("api")->plainTextToken,
+        ], 201);
+}
+```
+
+Ehez a függvénxhez tartozó végpont létrehozása az api.php-ben:
+`use App\Http\Controllers\Api\AuthController;`
+`Route::post('/register', [AuthController::class, 'register']);`
+
+Javítások:
+- User modelben:
+`use Laravel\Sanctum\HasApiTokens;`
+`use HasFactory, Notifible, HasApiTokens;`
+
+- AuthController-ben:
+`use Laravel\Sanctum\PersonalAccesToken;`
+`use Illuminate\Support\Facades\Hash;`
+
+Végpont tesztelés a Postman-nel
