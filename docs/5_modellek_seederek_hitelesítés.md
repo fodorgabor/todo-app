@@ -316,4 +316,71 @@ Javítások:
 `use Laravel\Sanctum\PersonalAccesToken;`
 `use Illuminate\Support\Facades\Hash;`
 
-Végpont tesztelés a Postman-nel
+Végpont tesztelés a Postman-nel:
+- POST registration:
+- routes: `Route::post('/register', [AuthController::class, 'register']);`
+```
+    public function login(Request $request){
+        $data = $request->validate([
+            'email' => 'required|string|email',
+            'password' => 'required|string',
+        ]);
+
+        $user = User::where('email', $data['email'])->first();
+
+        if (!$user || !Hash::check($data['password'], $user->password)) {
+            return response()->json([
+                'message' => 'Invalid credentials'
+            ], 401);
+        }
+
+        return response()->json([
+            'user' => $user,
+            'token' => $user->createToken("api")->plainTextToken,
+        ], 200);
+    }
+```
+- POST login:
+- routes: `Route::post('/login', [AuthController::class, 'login']);`
+```
+//felhasználó bejelentkezése
+public function login(Request $request){
+    $data = $request->validate([
+        'email' => 'required|string|email',
+        'password' => 'required|string',
+    ]);
+
+    $user = User::where('email', $data['email'])->first();
+
+    if (!$user || !Hash::check($data['password'], $user->password)) {
+        return response()->json([
+            'message' => 'Invalid credentials'
+        ], 401);
+    }
+
+    return response()->json([
+        'user' => $user,
+        'token' => $user->createToken("api")->plainTextToken,
+    ], 200);
+}
+```
+- GET me:
+- routes: `Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');`
+```
+//felhasználó adatainak lekérése
+public function me(Request $request){
+    return response()->json($request->user());
+}
+```
+- POST logout:
+- routes: `Route::get('/me', [AuthController::class, 'me'])->middleware('auth:sanctum')->middleware('throttle:10,1');`
+```
+//felhasználó kijelentkezése
+public function logout(Request $request){
+    $request->user()->currentAccessToken()->delete();
+
+    return response()->json([
+        'message' => "{$request->user()->name} Logged out"
+    ], 200);
+}
+```
